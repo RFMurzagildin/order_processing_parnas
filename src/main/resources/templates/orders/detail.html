@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Заказ</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; color: #222; }
+        table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+        th, td { border: 1px solid #ddd; padding: 0.5rem 0.75rem; text-align: left; }
+        th { background: #f5f5f5; }
+        button { padding: 0.4rem 0.8rem; background: #2563eb; color: #fff; border: none;
+            border-radius: 4px; cursor: pointer; }
+        dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+        dt { font-weight: 600; }
+    </style>
+</head>
+<body>
+<h1>Заказ</h1>
+
+<dl>
+    <dt>ID</dt><dd th:text="${order.id}"></dd>
+    <dt>Клиент</dt><dd th:text="${order.customerName}"></dd>
+    <dt>Дата</dt><dd th:text="${order.orderDate}"></dd>
+    <dt>Статус</dt><dd th:text="${order.status}"></dd>
+    <dt>Сумма</dt><dd th:text="${order.totalAmount}"></dd>
+</dl>
+
+<h2>Позиции</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Товар</th>
+        <th>Количество</th>
+        <th>Цена</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="item : ${order.items}">
+        <td th:text="${item.productName}"></td>
+        <td th:text="${item.quantity}"></td>
+        <td th:text="${item.price}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Изменить статус</h2>
+<form method="post" th:action="@{/web/orders/{id}/status(id=${order.id})}">
+    <select name="status">
+        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                th:selected="${s == order.status}"></option>
+    </select>
+    <button type="submit">Обновить</button>
+</form>
+
+<p><a th:href="@{/web/orders}">← К списку</a></p>
+</body>
+</html>

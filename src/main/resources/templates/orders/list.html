@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Заказы</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; color: #222; }
+        h1 { margin-bottom: 1rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+        th, td { border: 1px solid #ddd; padding: 0.5rem 0.75rem; text-align: left; }
+        th { background: #f5f5f5; }
+        a.button, button { display: inline-block; padding: 0.4rem 0.8rem; background: #2563eb; color: #fff;
+            border: none; border-radius: 4px; text-decoration: none; cursor: pointer; }
+        .toolbar { display: flex; gap: 1rem; align-items: center; }
+        .status { font-weight: 600; }
+    </style>
+</head>
+<body>
+<h1>Заказы</h1>
+
+<div class="toolbar">
+    <form method="get" th:action="@{/web/orders}">
+        <label>Статус:
+            <select name="status" onchange="this.form.submit()">
+                <option value="">Все</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                        th:selected="${s == selectedStatus}"></option>
+            </select>
+        </label>
+    </form>
+    <a class="button" th:href="@{/web/orders/new}">+ Новый заказ</a>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Клиент</th>
+        <th>Дата</th>
+        <th>Статус</th>
+        <th>Сумма</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="order : ${orders.content}">
+        <td><a th:href="@{/web/orders/{id}(id=${order.id})}" th:text="${order.id}"></a></td>
+        <td th:text="${order.customerName}"></td>
+        <td th:text="${order.orderDate}"></td>
+        <td class="status" th:text="${order.status}"></td>
+        <td th:text="${order.totalAmount}"></td>
+    </tr>
+    <tr th:if="${orders.empty}">
+        <td colspan="5">Заказов нет</td>
+    </tr>
+    </tbody>
+</table>
+
+<div>
+    <span th:text="'Страница ' + (${orders.number} + 1) + ' из ' + ${orders.totalPages == 0 ? 1 : orders.totalPages}"></span>
+    <a th:if="${orders.hasPrevious()}"
+       th:href="@{/web/orders(page=${orders.number - 1}, status=${selectedStatus})}">← Назад</a>
+    <a th:if="${orders.hasNext()}"
+       th:href="@{/web/orders(page=${orders.number + 1}, status=${selectedStatus})}">Вперёд →</a>
+</div>
+</body>
+</html>
